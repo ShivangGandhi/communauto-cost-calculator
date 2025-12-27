@@ -18,15 +18,14 @@ export const computeTotal = (inp: Inputs, useAdjustment: boolean = true): Calcul
   const pass_minutes = inp.use_pass ? 30.0 : 0.0;
   const minutes_after_pass = Math.max(0, minutes_after_grace - pass_minutes);
 
-  const raw_before_credit = PRICING.PER_MIN * minutes_after_pass;
-  const not_capped_before_credit = raw_before_credit < PRICING.HOURLY_CAP;
-
+  // Apply fuel credit first (if eligible)
   const refuel_credit_possible = (
-    inp.refueled && inp.fuel_eligible && (minutes_total <= 60) && not_capped_before_credit
+    inp.refueled && inp.fuel_eligible && (minutes_total <= 60)
   );
   const refuel_credit_used = refuel_credit_possible ? Math.min(20.0, minutes_after_pass) : 0.0;
   const minutes_after_refuel = Math.max(0, minutes_after_pass - refuel_credit_used);
 
+  // Then compute duration and cap
   const duration_raw = PRICING.PER_MIN * minutes_after_refuel;
   const duration_capped = duration_raw > PRICING.HOURLY_CAP;
   const duration_final = Math.min(duration_raw, PRICING.HOURLY_CAP);
